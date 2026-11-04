@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Binary Search Tree{% endblock %}
+
+{% macro render_node(node) %}
+  {% if node %}
+    <div class="tree-level">
+      <div class="tree-node-wrapper">
+        <span class="mem-addr-tag">0x7F{{ "%04X"|format((node.value|abs * 73 + 256) % 65535) }}</span>
+        <div class="mem-struct bst-node-struct">
+          <span class="mem-cell mem-cell-left node-ptr">*L</span>
+          <span class="mem-cell mem-cell-data node-val">{{ node.value }}</span>
+          <span class="mem-cell mem-cell-right node-ptr">*R</span>
+        </div>
+      </div>
+
+      {% if node.left or node.right %}
+        <div class="tree-children-stem"></div>
+        <div class="tree-children">
+          <div class="tree-branch tree-branch-left">
+            {% if node.left %}
+              {{ render_node(node.left) }}
+            {% else %}
+              <div class="tree-node-wrapper tree-node-null">
+                <span class="mem-addr-tag mem-addr-null">0x0000</span>
+                <div class="mem-struct bst-node-null">
+                  <span class="mem-cell mem-cell-null">[ null ]</span>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+          <div class="tree-branch tree-branch-right">
+            {% if node.right %}
+              {{ render_node(node.right) }}
+            {% else %}
+              <div class="tree-node-wrapper tree-node-null">
+                <span class="mem-addr-tag mem-addr-null">0x0000</span>
+                <div class="mem-struct bst-node-null">
+                  <span class="mem-cell mem-cell-null">[ null ]</span>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<a href="{{ url_for('works.index') }}" class="back-ledger-link">&larr; Back to Works</a>
+
+<section class="header-ledger">
+  <h1 class="header-title">Binary Search Tree</h1>
+  <p class="header-subtitle">Interactive visualizer for key search, post-order traversal, and node deletion.</p>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, msg in messages %}
+      <div class="alert-banner alert-{{ category }}" role="alert">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="workbench-split">
+  <!-- Left Column: Control Deck -->
+  <aside class="workbench-sidebar">
+    <!-- Card 1: Insert Node -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Insert Node</span>
+      </div>
+      <form action="insert" method="POST" class="form-dense" data-action="insert">
+        <input type="hidden" name="action" value="insert">
+        <div class="form-group">
+          <label for="insert_value" class="form-label">Node Value</label>
+          <input
+            type="number"
+            id="insert_value"
+            name="value"
+            class="input-field"
+            placeholder="Enter integer..."
+            autocomplete="off"
+            required
+          >
+        </div>
+        <button type="submit" name="action" value="insert" class="btn-control btn-primary btn-full">Insert Node</button>
+      </form>
+    </div>
+
+    <!-- Card 2: Search Key -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Search Key</span>
+      </div>
+      <form action="search" method="POST" class="form-dense" data-action="search">
+        <input type="hidden" name="action" value="search">
+        <div class="form-group">
+          <label for="search_value" class="form-label">Search Key</label>
+          <input
+            type="number"
+            id="search_value"
+            name="value"
+            class="input-field"
+            placeholder="Enter integer to search..."
+            autocomplete="off"
+            required
+          >
+        </div>
+        <button type="submit" name="action" value="search" class="btn-control btn-cobalt btn-full">Search Key</button>
+      </form>
+    </div>
+
+    <!-- Card 3: Delete by Key -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Delete by Key</span>
+      </div>
+      <form action="delete" method="POST" class="form-dense" data-action="delete">
+        <input type="hidden" name="action" value="delete">
+        <div class="form-group">
+          <label for="delete_value" class="form-label">Node Key</label>
+          <input
+            type="number"
+            id="delete_value"
+            name="value"
+            class="input-field"
+            placeholder="Enter integer to delete..."
+            autocomplete="off"
+            required
+          >
+        </div>
+        <button type="submit" name="action" value="delete" class="btn-control btn-danger btn-full">Delete Node</button>
+      </form>
+    </div>
+
+    <!-- Card 4: Clear Tree -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Clear Tree</span>
+      </div>
+      <form action="clear" method="POST" class="form-dense" data-action="clear">
+        <input type="hidden" name="action" value="clear">
+        <button type="submit" name="action" value="clear" class="btn-control btn-secondary btn-full">Clear Tree</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Right Column: Visualization Viewport -->
+  <main class="workbench-viewport" tabindex="0" role="region" aria-label="Binary Search Tree Viewport">
+    <div class="workbench-viewport-header">
+      <span class="dossier-panel-title">Active BST Structure</span>
+      <span class="badge">{{ tree|length if tree is defined and tree else (1 if tree_dict else 0) }} nodes</span>
+    </div>
+
+    <div class="viewport-canvas bst-canvas">
+      {% if tree_dict %}
+        <div class="tree-root-container">
+          <div class="tree-root-tag-wrapper">
+            <span class="reg-tag reg-head">ROOT</span>
+            <div class="tree-root-stem"></div>
+          </div>
+          {{ render_node(tree_dict) }}
+        </div>
+      {% else %}
+        <span class="reg-tag reg-head">ROOT</span>
+        <span class="chain-pointer">&rarr;</span>
+        <span class="empty-state-notice">Tree is currently empty</span>
+        <span class="chain-pointer">&rarr;</span>
+        <span class="reg-tag reg-null">NULL</span>
+      {% endif %}
+    </div>
+
+    <!-- Telemetry / Traversal Output Strip -->
+    <div class="telemetry-strip">
+      <div class="telemetry-item">
+        <span class="telemetry-label">POST-ORDER TRAVERSAL:</span>
+        <span class="telemetry-value">[ {{ post_order if post_order else 'EMPTY' }} ]</span>
+        <span style="display:none;">POST-ORDER TRAVERSAL: [ {{ post_order if post_order else 'EMPTY' }} ]</span>
+      </div>
+      {% if search_result %}
+        <div class="telemetry-item telemetry-search">
+          <span class="telemetry-label">SEARCH STATUS:</span>
+          <span class="search-indicator {% if 'NOT' in search_result %}indicator-error{% else %}indicator-success{% endif %}">
+            {{ search_result }}
+          </span>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const scrollKey = 'scroll_pos_' + window.location.pathname;
+
+    function restoreScroll() {
+      const savedScroll = sessionStorage.getItem(scrollKey);
+      if (savedScroll !== null) {
+        window.scrollTo(0, parseInt(savedScroll, 10));
+        sessionStorage.removeItem(scrollKey);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', restoreScroll);
+    } else {
+      restoreScroll();
+    }
+
+    function saveScroll() {
+      sessionStorage.setItem(scrollKey, window.scrollY || window.pageYOffset || 0);
+    }
+
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.tagName === 'FORM') {
+        saveScroll();
+        const act = e.target.getAttribute('action');
+        if (act && !act.startsWith('/') && !act.startsWith('http')) {
+          e.target.action = window.location.pathname;
+        }
+      }
+    }, true);
+
+    window.addEventListener('beforeunload', saveScroll);
+  })();
+</script>
+{% endblock %}

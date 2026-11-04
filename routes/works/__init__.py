@@ -8,6 +8,6 @@ def index():
     return render_template('works.html')
 
 
-from . import uppercase, circle, triangle, linked_list, shuntingyard, queue_deque
+from . import uppercase, circle, triangle, linked_list, shuntingyard, queue_deque, binary_tree
 from .shuntingyard import shuntingyard_bp, shunting_yard_bp
 from .queue_deque import queue_bp

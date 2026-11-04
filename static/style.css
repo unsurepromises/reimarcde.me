@@ -993,3 +993,243 @@ a.text-link:hover {
     gap: 0.5rem;
   }
 }
+
+/* ==========================================================================
+   Binary Search Tree Workbench Additions
+   ========================================================================== */
+
+/* Secondary Technical Blue Button */
+.btn-control.btn-cobalt,
+.btn-cobalt {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: var(--accent-cobalt);
+  color: #93c5fd;
+}
+
+.btn-control.btn-cobalt:hover,
+.btn-cobalt:hover {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: #0a0a0c;
+}
+
+/* BST Canvas */
+.bst-canvas {
+  background-image: radial-gradient(#27272a 1px, transparent 1px);
+  background-size: 16px 16px;
+  min-height: 180px;
+}
+
+/* Struct Compartments: [ *L | VALUE | *R ] */
+.bst-node-struct,
+.bst-node {
+  display: inline-flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  align-items: stretch;
+}
+
+.node-ptr {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.45rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.mem-cell-left.node-ptr {
+  border-right: 1px solid var(--border-subtle);
+  color: var(--accent-cobalt);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.mem-cell-right.node-ptr {
+  border-left: 1px solid var(--border-subtle);
+  color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.node-val {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-surface-elevated);
+  padding: 0.45rem 0.75rem;
+  min-width: 52px;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* BST Telemetry & Traversal Output Strip */
+.telemetry-strip {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.telemetry-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  flex-wrap: wrap;
+}
+
+.telemetry-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.telemetry-value {
+  color: var(--accent-amber);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.search-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.indicator-success {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.indicator-error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: var(--accent-danger);
+  color: #fca5a5;
+}
+
+/* ==========================================================================
+   Hierarchical Binary Tree Diagram
+   ========================================================================== */
+
+.tree-root-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  min-width: max-content;
+}
+
+.tree-root-tag-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tree-root-stem {
+  width: 0;
+  height: 14px;
+  border-left: 1px solid #27272a;
+}
+
+/* CSS flexbox hierarchy */
+.tree-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.tree-node-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.tree-children-stem {
+  width: 0;
+  height: 16px;
+  border-left: 1px solid #27272a;
+}
+
+.tree-children {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+  width: 100%;
+}
+
+.tree-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  padding: 16px 8px 0 8px;
+}
+
+/* Connect parent nodes to children using clean, subtle 1px border connector lines */
+.tree-branch-left::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 16px;
+  border-top: 1px solid #27272a;
+  border-left: 1px solid #27272a;
+}
+
+.tree-branch-right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 16px;
+  border-top: 1px solid #27272a;
+  border-right: 1px solid #27272a;
+}
+
+/* Dimmed [ null ] placeholder */
+.tree-node-null {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.mem-addr-null {
+  color: var(--text-dim) !important;
+  border-color: var(--border-subtle) !important;
+  background: transparent !important;
+}
+
+.bst-node-null {
+  border: 1px dashed var(--border-subtle) !important;
+  background: transparent !important;
+}
+
+.mem-cell-null {
+  padding: 0.45rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
