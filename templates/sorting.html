@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Sorting Algorithms{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('works.index') }}" class="back-ledger-link">&larr; Back to Works</a>
+
+<section class="header-ledger">
+  <h1 class="header-title">Sorting Algorithms</h1>
+  <p class="header-subtitle">Interactive visualizer and step-by-step execution trace for comparison and divide-and-conquer sorts.</p>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, msg in messages %}
+      <div class="alert-banner alert-{{ category }}" role="alert">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="workbench-split">
+  <!-- Left Column: Control Deck -->
+  <aside class="workbench-sidebar">
+    <!-- Card 1: Array Input -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Array Input</span>
+      </div>
+      <form action="{{ url_for('works.sorting_view') }}" method="POST" class="form-dense">
+        <input type="hidden" name="algorithm" value="{{ selected_algo }}">
+        <div class="form-group">
+          <label for="numbers" class="form-label">Array Elements</label>
+          <input
+            type="text"
+            id="numbers"
+            name="numbers"
+            class="input-field"
+            placeholder="e.g. 42, 17, 8, 91..."
+            autocomplete="off"
+          >
+        </div>
+        <div class="button-group-grid">
+          <button type="submit" name="action" value="set_array" class="btn-control btn-primary">Set Array</button>
+          <button type="submit" name="action" value="random" class="btn-control btn-secondary">Randomize (10)</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Card 2: Run Algorithm -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Run Algorithm</span>
+      </div>
+      <form action="{{ url_for('works.sorting_view') }}" method="POST" class="form-dense">
+        <div class="form-group">
+          <label for="algorithm" class="form-label">Algorithm</label>
+          <select id="algorithm" name="algorithm" class="input-field select-field">
+            <option value="bubble" {% if selected_algo == 'bubble' %}selected{% endif %}>Bubble Sort</option>
+            <option value="selection" {% if selected_algo == 'selection' %}selected{% endif %}>Selection Sort</option>
+            <option value="insertion" {% if selected_algo == 'insertion' %}selected{% endif %}>Insertion Sort</option>
+            <option value="merge" {% if selected_algo == 'merge' %}selected{% endif %}>Merge Sort</option>
+            <option value="quick" {% if selected_algo == 'quick' %}selected{% endif %}>Quicksort</option>
+          </select>
+        </div>
+        <button type="submit" name="action" value="sort" class="btn-control btn-primary btn-full">Run Sort</button>
+      </form>
+    </div>
+
+    <!-- Card 3: Reset -->
+    <div class="controls-card">
+      <div class="dossier-panel-header">
+        <span class="dossier-panel-title">Reset</span>
+      </div>
+      <form action="{{ url_for('works.sorting_view') }}" method="POST" class="form-dense">
+        <input type="hidden" name="algorithm" value="{{ selected_algo }}">
+        <button type="submit" name="action" value="clear" class="btn-control btn-secondary btn-full">Clear Array</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Right Column: Visualization Viewport -->
+  <main class="workbench-viewport" tabindex="0" role="region" aria-label="Sorting Algorithms Viewport">
+    <div class="workbench-viewport-header">
+      <span class="dossier-panel-title">Active Array &amp; Execution Trace</span>
+      <span class="badge">{{ original_array|length }} elements</span>
+    </div>
+
+    <div class="viewport-canvas sorting-canvas {% if not original_array %}canvas-empty{% endif %}">
+      {% if not original_array %}
+        <span class="reg-tag reg-head">ARRAY</span>
+        <span class="chain-pointer">&rarr;</span>
+        <span class="empty-state-notice">Array is currently empty</span>
+        <span class="chain-pointer">&rarr;</span>
+        <span class="reg-tag reg-null">NULL</span>
+      {% else %}
+        <!-- INPUT BUFFER -->
+        <div class="array-trace-section">
+          <div class="array-section-header">
+            <span class="reg-tag reg-head">INPUT BUFFER</span>
+            <span class="trace-section-sub">Base Address: 0x7FF000</span>
+          </div>
+          <div class="array-memory-row">
+            {% for val in original_array %}
+              <div class="mem-struct-wrapper">
+                <span class="mem-addr-tag">0x{{ "%02X"|format(loop.index0 * 4) }}</span>
+                <div class="mem-struct array-cell-struct">
+                  <span class="mem-cell mem-cell-idx">[{{ loop.index0 }}]</span>
+                  <span class="mem-cell mem-cell-data">{{ val }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- EXECUTION TRACE -->
+        {% if steps %}
+          <div class="array-trace-section">
+            <div class="array-section-header">
+              <span class="reg-tag reg-head">EXECUTION TRACE</span>
+              <span class="trace-section-sub">{{ steps|length }} step{% if steps|length != 1 %}s{% endif %} recorded</span>
+            </div>
+            <div class="trace-scroll-box">
+              {% for step in steps %}
+                <div class="trace-step-row">
+                  <span class="trace-step-idx">[{{ "%02d"|format(loop.index) }}]</span>
+                  <div class="trace-step-cells">
+                    {% for item in step.array %}
+                      <span class="trace-cell {% if loop.index0 in step.active %}trace-cell-active{% endif %}">{{ item }}</span>
+                    {% endfor %}
+                  </div>
+                  <span class="trace-step-note">{{ step.note }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- SORTED OUTPUT -->
+        {% if sorted_array %}
+          <div class="array-trace-section">
+            <div class="array-section-header">
+              <span class="reg-tag reg-tail">SORTED OUTPUT</span>
+              <span class="trace-section-sub">Final Array State</span>
+            </div>
+            <div class="array-memory-row">
+              {% for val in sorted_array %}
+                <div class="mem-struct-wrapper">
+                  <span class="mem-addr-tag">0x{{ "%02X"|format(loop.index0 * 4) }}</span>
+                  <div class="mem-struct array-cell-struct array-cell-sorted">
+                    <span class="mem-cell mem-cell-idx">[{{ loop.index0 }}]</span>
+                    <span class="mem-cell mem-cell-data">{{ val }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- Bottom Telemetry Strip -->
+    <div class="telemetry-strip">
+      <div class="telemetry-item">
+        <span class="telemetry-label">ALGORITHM:</span>
+        <span class="telemetry-value">[ {{ algo_label if algo_label else 'IDLE' }} ]</span>
+        <span class="telemetry-divider">|</span>
+        <span class="telemetry-label">COMPARISONS:</span>
+        <span class="telemetry-value">{{ comparisons }}</span>
+        <span class="telemetry-divider">|</span>
+        <span class="telemetry-label">SWAPS/WRITES:</span>
+        <span class="telemetry-value">{{ swaps }}</span>
+        <span style="display:none;">ALGORITHM: [ {{ algo_label if algo_label else 'IDLE' }} ]  |  COMPARISONS: {{ comparisons }}  |  SWAPS/WRITES: {{ swaps }}</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const scrollKey = 'scroll_pos_' + window.location.pathname;
+
+    function restoreScroll() {
+      const savedScroll = sessionStorage.getItem(scrollKey);
+      if (savedScroll !== null) {
+        window.scrollTo(0, parseInt(savedScroll, 10));
+        sessionStorage.removeItem(scrollKey);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', restoreScroll);
+    } else {
+      restoreScroll();
+    }
+
+    function saveScroll() {
+      sessionStorage.setItem(scrollKey, window.scrollY || window.pageYOffset || 0);
+    }
+
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.tagName === 'FORM') {
+        saveScroll();
+        const act = e.target.getAttribute('action');
+        if (act && !act.startsWith('/') && !act.startsWith('http')) {
+          e.target.action = window.location.pathname;
+        }
+      }
+    }, true);
+
+    window.addEventListener('beforeunload', saveScroll);
+  })();
+</script>
+{% endblock %}
